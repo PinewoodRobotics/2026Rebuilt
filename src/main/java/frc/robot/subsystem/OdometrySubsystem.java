@@ -2,14 +2,11 @@ package frc.robot.subsystem;
 
 import org.littletonrobotics.junction.Logger;
 
-import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.numbers.N1;
-import org.wpilib.math.numbers.N3;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.hardware.UnifiedGyro;
 import pwrup.frc.core.hardware.sensor.IGyroscopeLike;
@@ -80,10 +77,6 @@ public class OdometrySubsystem extends SubsystemBase {
     timedPositions[1] = newPose;
     timestamps[0] = System.currentTimeMillis();
     timestamps[1] = timestamps[0];
-  }
-
-  public void addVisionMeasurement(Pose2d visionPose, double timestampSeconds, Matrix<N3, N1> stdDevs) {
-    poseEstimator.addVisionMeasurement(visionPose, timestampSeconds, stdDevs);
   }
 
   private static SwerveModulePosition[] copyModulePositions(SwerveModulePosition[] positions) {

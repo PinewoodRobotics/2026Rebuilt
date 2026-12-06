@@ -9,7 +9,7 @@ This repository is a **command-based FRC robot base**: Java robot code plus dyna
 
   - Lives under `src/main/java/frc/robot/**`.
   - Uses WPILib’s Command-Based framework plus AdvantageKit logging.
-  - Static deploy files (field layout, PathPlanner paths) live in `src/main/deploy/**`.
+  - Static deploy files (PathPlanner settings and paths) live in `src/main/deploy/**`.
 
 - **Dynamic vendor libraries**
 

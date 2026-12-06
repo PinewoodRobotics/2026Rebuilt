@@ -13,7 +13,6 @@ import frc.robot.subsystem.GlobalPosition;
 import frc.robot.subsystem.OdometrySubsystem;
 import frc.robot.subsystem.PathPlannerSubsystem;
 import frc.robot.subsystem.SwerveSubsystem;
-import frc.robot.subsystem.VisionSubsystem;
 import pwrup.frc.core.controller.FlightModule;
 import pwrup.frc.core.controller.FlightStick;
 import pwrup.frc.core.controller.OperatorPanel;
@@ -32,7 +31,6 @@ public class RobotContainer {
     UnifiedGyro.GetInstance();
     OdometrySubsystem.GetInstance(UnifiedGyro.GetInstance());
     SwerveSubsystem.GetInstance(UnifiedGyro.GetInstance());
-    VisionSubsystem.GetInstance();
 
     // Preload PathPlanner before mode transitions to avoid first-enable auto hitch.
     PathPlannerSubsystem.GetInstance();
