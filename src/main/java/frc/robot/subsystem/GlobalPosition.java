@@ -8,7 +8,6 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.command2.SubsystemBase;
 import frc.robot.constant.BotConstants;
-import frc.robot.util.AimPoint;
 
 public class GlobalPosition extends SubsystemBase {
   private static GlobalPosition self;
@@ -35,16 +34,6 @@ public class GlobalPosition extends SubsystemBase {
 
   public static long getLastUpdateTimeMs() {
     return OdometrySubsystem.GetInstance().getLastUpdateTimeMs();
-  }
-
-  // TODO(localization): stub after Autobahn removal
-  public static double[] getPositionCovariance() {
-    return new double[0];
-  }
-
-  // TODO(localization): stub after Autobahn removal
-  public static double[][] getPositionCovarianceMatrix() {
-    return new double[0][0];
   }
 
   public static Translation2d Velocity2d(GMFrame velocityType) {
@@ -85,22 +74,6 @@ public class GlobalPosition extends SubsystemBase {
 
     Logger.recordOutput("Global/pose", position);
     Logger.recordOutput("Global/velocity", Velocity(GMFrame.kFieldRelative));
-
-    for (AimPoint.ZoneName zoneName : AimPoint.ZoneName.values()) {
-      AimPoint.logZoneForAdvantageScope(zoneName, "Global/Zones/All");
-    }
-
-    AimPoint.ZoneName activeZone = AimPoint.getZone(position);
-    AimPoint.logZoneForAdvantageScope(activeZone, "Global/Zones/Active");
-
-    var target = AimPoint.getTarget(activeZone);
-    Logger.recordOutput(
-        "Global/Zones/Active/LineToTarget",
-        new Pose2d[] {
-            new Pose2d(position.getTranslation(), new Rotation2d()),
-            new Pose2d(target, new Rotation2d())
-        });
-
     Logger.recordOutput("Global/Position/IsValid", isValid());
     Logger.recordOutput("Global/alliance", BotConstants.alliance);
   }

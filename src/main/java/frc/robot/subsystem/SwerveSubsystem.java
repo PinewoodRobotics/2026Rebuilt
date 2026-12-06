@@ -1,7 +1,6 @@
 package frc.robot.subsystem;
 
 import java.util.Optional;
-import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
 import org.pwrup.SwerveDrive;
@@ -25,9 +24,7 @@ import frc.robot.hardware.UnifiedGyro;
 import frc.robot.hardware.WheelMoverBase;
 import frc.robot.hardware.WheelMoverSpark;
 import frc.robot.hardware.WheelMoverTalonFX;
-import frc.robot.util.AimPoint;
 import frc.robot.util.LocalMath;
-import lombok.Getter;
 import lombok.Setter;
 import pwrup.frc.core.hardware.sensor.IGyroscopeLike;
 
@@ -53,8 +50,6 @@ public class SwerveSubsystem extends SubsystemBase {
 
   @Setter
   private boolean shouldWork = true;
-  @Getter
-  private boolean isGpsAssist = false;
 
   public static SwerveSubsystem GetInstance() {
     return GetInstance(UnifiedGyro.GetInstance());
@@ -72,7 +67,6 @@ public class SwerveSubsystem extends SubsystemBase {
     this.m_gyro = gyro;
     this.swerveRotationOffset = new Rotation2d();
     final var c = SwerveConstants.INSTANCE;
-    this.isGpsAssist = true;
 
     if (BotConstants.robotType == RobotVariant.BBOT) {
       this.m_frontLeftSwerveModule = new WheelMoverSpark(
@@ -251,7 +245,6 @@ public class SwerveSubsystem extends SubsystemBase {
   public void periodic() {
     Logger.recordOutput("SwerveSubsystem/swerve/states", getSwerveModuleStates());
     Logger.recordOutput("SwerveSubsystem/swerve/velocity", getKinematics().toChassisVelocities(getSwerveModuleStates()));
-    Logger.recordOutput("SwerveSubsystem/AdjustingVelocity", isGpsAssist);
   }
 
   public static ChassisVelocities fromPercentToVelocity(Vec2 percentXY, double rotationPercent) {
@@ -268,9 +261,5 @@ public class SwerveSubsystem extends SubsystemBase {
     double omega = LocalMath.clamp(rotationPercent, -1, 1)
         * maxTurnSpeed.in(Units.RadiansPerSecond);
     return new ChassisVelocities(vx, vy, omega);
-  }
-
-  public void setGpsAssist(boolean isGpsAssist) {
-    this.isGpsAssist = isGpsAssist;
   }
 }

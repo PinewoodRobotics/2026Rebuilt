@@ -26,8 +26,6 @@ public final class SwerveConstants {
   public static final AngularAcceleration kRobotMaxTurnAcceleration = Units.RadiansPerSecondPerSecond.of(Math.PI);
   public static final LinearAcceleration kRobotMaxLinearAcceleration = Units.MetersPerSecondPerSecond.of(4.0);
 
-  public static final double kShootingSpeedMultiplier = 1.0;
-
   /** Raises TalonFX status frame rates and costs CAN bandwidth; keep off at competition. */
   public static final boolean kLogMotorTelemetry = false;
   public static final double kMotorTelemetryHz = 50.0;
