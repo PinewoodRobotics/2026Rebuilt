@@ -19,7 +19,3 @@
 ## TODO
 
 - Confirm whether automation should keep `TEAM_NUMBER=4765` as the default or document per-robot override policy.
-
-## Agent docs
-
-- Lighting API and extension guide: `docs/LightingApiForAgents.md`
