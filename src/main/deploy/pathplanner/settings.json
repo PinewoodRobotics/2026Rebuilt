@@ -2,16 +2,8 @@
   "robotWidth": 0.5842,
   "robotLength": 0.5842,
   "holonomicMode": true,
-  "pathFolders": [
-    "Climber",
-    "MoveForward",
-    "Other"
-  ],
-  "autoFolders": [
-    "Climber",
-    "Going Out",
-    "Move Forward"
-  ],
+  "pathFolders": [],
+  "autoFolders": [],
   "defaultMaxVel": 1.0,
   "defaultMaxAccel": 2.0,
   "defaultMaxAngVel": 540.0,
