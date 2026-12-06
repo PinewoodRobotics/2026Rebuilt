@@ -120,7 +120,6 @@ public class SwerveConstantsTalonFX {
   // multiplies the output speed of all of the drive motors, ALWAYS (0, 1).
   public static final double kDefaultSpeedMultiplier = 0.75;
   public static final double kRotationSpeedMultiplier = 0.5;
-  public static final double kIntakeSpeedMultiplier = kDefaultSpeedMultiplier;
   public static final double kAutonSpeedMultiplier = 0.5;
 
   public static final double kDriveMaxRPM = 5700;
