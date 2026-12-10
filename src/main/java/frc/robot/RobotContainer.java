@@ -18,9 +18,9 @@ import pwrup.frc.core.controller.FlightStick;
 import pwrup.frc.core.controller.OperatorPanel;
 
 public class RobotContainer {
-  final OperatorPanel m_operatorPanel = new OperatorPanel(1);
-  final FlightStick m_leftFlightStick = new FlightStick(2);
-  final FlightStick m_rightFlightStick = new FlightStick(3);
+  final OperatorPanel m_operatorPanel = new OperatorPanel(2);
+  final FlightStick m_leftFlightStick = new FlightStick(0);
+  final FlightStick m_rightFlightStick = new FlightStick(1);
   final FlightModule m_flightModule = new FlightModule(
       m_leftFlightStick,
       m_rightFlightStick);

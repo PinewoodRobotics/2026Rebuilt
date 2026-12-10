@@ -6,18 +6,18 @@ Source of truth: `src/main/java/frc/robot/RobotContainer.java`
 
 ```mermaid
 flowchart TB
-  subgraph LS["Left Flight Stick (USB 2)"]
+  subgraph LS["Left Flight Stick (USB 0)"]
     LS_ROT["Twist / rotation axis"] --> DRIVE_ROT["Swerve rotation"]
   end
 
-  subgraph RS["Right Flight Stick (USB 3)"]
+  subgraph RS["Right Flight Stick (USB 1)"]
     RS_Y["Joystick Y axis"] --> DRIVE_X["Swerve X translation"]
     RS_X["Joystick X axis"] --> DRIVE_Y["Swerve Y translation"]
     RS_B5["B5 press"] --> RESET_DRIVER["Reset driver-relative heading to current gyro"]
     RS_B6["B6 press"] --> RESET_ZERO["Reset driver-relative heading to zero"]
   end
 
-  subgraph OP["Operator Panel (USB 1)"]
+  subgraph OP["Operator Panel (USB 2)"]
     OP_BLACK["Black button press"] --> RESET_GLOBAL["Reset odometry heading to face away from driver station"]
   end
 
