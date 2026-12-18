@@ -123,8 +123,8 @@ public class SwerveConstantsTalonFX {
   public static final double kAutonSpeedMultiplier = 0.5;
 
   public static final double kDriveMaxRPM = 5700;
-  public static final Current kDriveStatorLimit = Units.Amps.of(70); // TEMP
-  public static final Current kDriveSupplyLimit = Units.Amps.of(30); // TEMP
+  public static final Current kDriveStatorLimit = Units.Amps.of(100);
+  public static final Current kDriveSupplyLimit = Units.Amps.of(60);
 
   // PID values for the turning
   public static final double kTurnP = 1.5 * 12;
