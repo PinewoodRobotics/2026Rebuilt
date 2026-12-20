@@ -1,10 +1,15 @@
 package frc.robot.subsystem;
 
+import java.util.List;
+import java.util.Optional;
+
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.PathfindingCommand;
 import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.pathfinding.LocalADStar;
 import com.pathplanner.lib.pathfinding.Pathfinding;
+import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
 import com.pathplanner.lib.util.FlippingUtil;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.driverstation.Alliance;
@@ -107,6 +112,41 @@ public final class PathPlannerSubsystem extends SubsystemBase {
     }
 
     return currentAutoCommand;
+  }
+
+  public List<String> getAutoNames() {
+    return List.of(allAutos);
+  }
+
+  public void selectAuto(String name) {
+    selectedAuto.select(name);
+    // Build the trajectories while disabled so the dashboard path costs nothing once auto starts.
+    selectedAuto.getCurrentAuto()
+        .ifPresent(auto -> auto.getPaths().forEach(path -> path.getIdealTrajectory(robotConfig)));
+  }
+
+  public String getSelectedAutoName() {
+    return isSelectedAutoValid() ? selectedAuto.getName() : "";
+  }
+
+  public Optional<PathPlannerTrajectory> getTrajectoryForPath(String pathName) {
+    if (!isSelectedAutoValid()) {
+      return Optional.empty();
+    }
+
+    for (PathPlannerPath path : selectedAuto.getCurrentAuto().get().getPaths()) {
+      if (path.name.equals(pathName)) {
+        boolean flip = shouldFlipForAlliance() && !path.preventFlipping;
+        return path.getIdealTrajectory(robotConfig)
+            .map(trajectory -> flip ? trajectory.flip() : trajectory)
+            .or(() -> Optional.of((flip ? path.flipPath() : path).generateTrajectory(
+                GlobalPosition.Velocity(GMFrame.kRobotRelative),
+                GlobalPosition.Get().getRotation(),
+                robotConfig)));
+      }
+    }
+
+    return Optional.empty();
   }
 
   private static boolean shouldFlipForAlliance() {
