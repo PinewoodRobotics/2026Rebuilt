@@ -76,10 +76,12 @@ public class WheelMoverTalonFX extends WheelMoverBase {
                 .withNeutralMode(NeutralModeValue.Brake))
         .withCurrentLimits(
             new CurrentLimitsConfigs()
-                .withStatorCurrentLimit(
-                    c.kDriveStatorLimit)
-                .withSupplyCurrentLimit(
-                    c.kDriveSupplyLimit))
+                .withStatorCurrentLimit(c.kDriveStatorLimit)
+                .withStatorCurrentLimitEnable(true)
+                .withSupplyCurrentLimit(c.kDriveSupplyLimit)
+                .withSupplyCurrentLimitEnable(true)
+                .withSupplyCurrentLowerLimit(40)
+                .withSupplyCurrentLowerTime(1.0))
         .withFeedback(
             new FeedbackConfigs()
                 .withSensorToMechanismRatio(
