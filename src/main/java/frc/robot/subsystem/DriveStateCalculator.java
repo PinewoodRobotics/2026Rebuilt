@@ -29,6 +29,8 @@ public class DriveStateCalculator {
   public record Outputs(Optional<Drive> drive, DashClock clock) {
   }
 
+  private final boolean fsdCapable;
+
   private double startS = Double.NaN;
   private boolean started;
   private Drive prev;
@@ -38,6 +40,10 @@ public class DriveStateCalculator {
 
   private double matchTimeS = -1;
   private double lastMatchTimeChangeS = Double.NEGATIVE_INFINITY;
+
+  public DriveStateCalculator(boolean fsdCapable) {
+    this.fsdCapable = fsdCapable;
+  }
 
   public Outputs update(Inputs in) {
     if (Double.isNaN(startS)) {
@@ -74,7 +80,7 @@ public class DriveStateCalculator {
       if (in.mode() == RobotMode.AUTONOMOUS) {
         return Drive.AUTO;
       }
-      return in.aiDriving() ? Drive.FSD : Drive.HUMAN;
+      return fsdCapable && in.aiDriving() ? Drive.FSD : Drive.HUMAN;
     }
 
     if (prev == Drive.AUTO) {

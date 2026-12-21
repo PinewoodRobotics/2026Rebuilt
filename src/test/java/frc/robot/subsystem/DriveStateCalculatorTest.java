@@ -15,19 +15,20 @@ import frc.robot.util.dash.DashState.Drive;
 class DriveStateCalculatorTest {
   private static final double kLoopS = 0.02;
 
-  private final DriveStateCalculator calculator = new DriveStateCalculator();
+  private DriveStateCalculator calculator = new DriveStateCalculator(false);
   private double now;
   private boolean ds = true;
   private boolean enabled;
   private RobotMode mode = RobotMode.TELEOPERATED;
   private boolean eStopped;
   private double matchTime = -1;
+  private boolean aiDriving;
   private DriveStateCalculator.Outputs last;
 
   private Drive run(double seconds) {
     double end = now + seconds;
     do {
-      last = calculator.update(new DriveStateCalculator.Inputs(now, ds, enabled, mode, eStopped, matchTime, false));
+      last = calculator.update(new DriveStateCalculator.Inputs(now, ds, enabled, mode, eStopped, matchTime, aiDriving));
       now += kLoopS;
     } while (now < end);
     return last.drive().orElseThrow();
@@ -187,5 +188,23 @@ class DriveStateCalculatorTest {
     matchTime = 134;
     run(0.5);
     assertTrue(last.clock().running());
+  }
+
+  @Test
+  void neverSendsFsdWithoutTheFsdCapability() {
+    enabled = true;
+    aiDriving = true;
+    assertEquals(Drive.HUMAN, run(1));
+  }
+
+  @Test
+  void sendsFsdOnlyWithTheFsdCapability() {
+    calculator = new DriveStateCalculator(true);
+    enabled = true;
+    aiDriving = true;
+    assertEquals(Drive.FSD, run(1));
+
+    aiDriving = false;
+    assertEquals(Drive.HUMAN, run(0.1));
   }
 }

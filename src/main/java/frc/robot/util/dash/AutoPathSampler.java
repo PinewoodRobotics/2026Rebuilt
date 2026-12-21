@@ -2,28 +2,47 @@ package frc.robot.util.dash;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
 
 import org.wpilib.math.geometry.Translation2d;
 
 import frc.robot.constant.DashConstants;
+import frc.robot.util.dash.DashState.Drive;
 
 public class AutoPathSampler {
   private PathPlannerTrajectory trajectory;
   private double startS;
+  private boolean publishNextPoll;
+  private long polls;
 
   public void start(PathPlannerTrajectory trajectory, double nowS) {
     this.trajectory = trajectory;
     this.startS = nowS;
+    publishNextPoll = true;
+    polls = 0;
   }
 
   public void stop() {
     trajectory = null;
+    publishNextPoll = true;
   }
 
   public boolean isActive() {
     return trajectory != null;
+  }
+
+  public Optional<DashPathPoint[]> poll(double nowS, Drive drive) {
+    if (trajectory != null && drive != Drive.AUTO) {
+      stop();
+    }
+    polls++;
+    if (!publishNextPoll && (trajectory == null || polls % DashConstants.kPathLoops != 0)) {
+      return Optional.empty();
+    }
+    publishNextPoll = false;
+    return Optional.of(sample(nowS));
   }
 
   public DashPathPoint[] sample(double nowS) {

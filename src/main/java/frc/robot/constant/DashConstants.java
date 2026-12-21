@@ -6,6 +6,9 @@ public class DashConstants {
   public static final long kSeason = 2027;
   public static final long kGameRev = 0;
 
+  public static final long kCapFsd = 1;
+  public static final long kCaps = 0;
+
   public static final String kHelloTopic = "/dash/hello";
   public static final String kStateTopic = "/dash/state";
   public static final String kClockTopic = "/dash/clock";

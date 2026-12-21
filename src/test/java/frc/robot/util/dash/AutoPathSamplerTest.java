@@ -1,6 +1,7 @@
 package frc.robot.util.dash;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+
+import frc.robot.util.dash.DashState.Drive;
 
 class AutoPathSamplerTest {
   private static PathPlannerTrajectory straightLine(double seconds) {
@@ -66,5 +69,43 @@ class AutoPathSamplerTest {
     sampler.stop();
 
     assertEquals(0, sampler.sample(0.5).length);
+  }
+
+  @Test
+  void publishesAtTenHertzWhileAutoFollowsAPath() {
+    AutoPathSampler sampler = new AutoPathSampler();
+    sampler.start(straightLine(10.0), 0.0);
+
+    int published = 0;
+    for (int loop = 0; loop < 50; loop++) {
+      if (sampler.poll(loop * 0.02, Drive.AUTO).isPresent()) {
+        published++;
+      }
+    }
+
+    assertEquals(11, published);
+  }
+
+  @Test
+  void endsWithAnEmptyPathOnceAutoEnds() {
+    AutoPathSampler sampler = new AutoPathSampler();
+    sampler.start(straightLine(10.0), 0.0);
+    assertEquals(16, sampler.poll(0.0, Drive.AUTO).orElseThrow().length);
+
+    assertEquals(0, sampler.poll(0.02, Drive.HOLD).orElseThrow().length);
+    for (int loop = 2; loop < 50; loop++) {
+      assertTrue(sampler.poll(loop * 0.02, Drive.HUMAN).isEmpty());
+    }
+  }
+
+  @Test
+  void endsWithAnEmptyPathWhenThePathFinishes() {
+    AutoPathSampler sampler = new AutoPathSampler();
+    sampler.start(straightLine(2.0), 0.0);
+    sampler.poll(0.0, Drive.AUTO);
+
+    sampler.stop();
+
+    assertEquals(0, sampler.poll(0.02, Drive.AUTO).orElseThrow().length);
   }
 }

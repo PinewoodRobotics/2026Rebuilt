@@ -30,6 +30,7 @@ import frc.robot.subsystem.GlobalPosition.GMFrame;
 import frc.robot.util.dash.AutoPathSampler;
 import frc.robot.util.dash.DashClock;
 import frc.robot.util.dash.DashCommandHandler;
+import frc.robot.util.dash.DashHello;
 import frc.robot.util.dash.DashMotion;
 import frc.robot.util.dash.DashPathPoint;
 import frc.robot.util.dash.DashState;
@@ -40,7 +41,7 @@ public class DashboardSubsystem extends SubsystemBase {
   private static DashboardSubsystem self;
 
   private final NetworkTableInstance nt = NetworkTableInstance.getDefault();
-  private final DriveStateCalculator calculator = new DriveStateCalculator();
+  private final DriveStateCalculator calculator = new DriveStateCalculator(DashHello.hasCapability(kCapFsd));
   private final DashCommandHandler commandHandler;
   private final AutoPathSampler autoPath = new AutoPathSampler();
 
@@ -52,11 +53,10 @@ public class DashboardSubsystem extends SubsystemBase {
   private final StringPublisher autoSelectedPublisher;
   private final IntegerArrayPublisher ackPublisher;
   private final StringArraySubscriber cmdSubscriber;
-  private StructArrayPublisher<DashPathPoint> pathPublisher;
+  private final StructArrayPublisher<DashPathPoint> pathPublisher;
 
   private Drive drive;
   private long loop;
-  private boolean publishPathNextLoop;
   private boolean reportedError;
 
   public static DashboardSubsystem GetInstance() {
@@ -72,11 +72,12 @@ public class DashboardSubsystem extends SubsystemBase {
     commandHandler = new DashCommandHandler(bootId);
 
     helloPublisher = nt.getIntegerArrayTopic(kHelloTopic).publish();
-    helloPublisher.set(new long[] { kCoreMajor, kCoreMinor, kSeason, kGameRev, bootId });
+    helloPublisher.set(DashHello.value(bootId));
 
     statePublisher = nt.getStructTopic(kStateTopic, DashState.struct).publish();
     clockPublisher = nt.getStructTopic(kClockTopic, DashClock.struct).publish();
     motionPublisher = nt.getStructTopic(kMotionTopic, DashMotion.struct).publish(PubSubOption.KEEP_DUPLICATES);
+    pathPublisher = nt.getStructArrayTopic(kPathTopic, DashPathPoint.struct).publish();
 
     autoOptionsPublisher = nt.getStringArrayTopic(kAutoOptionsTopic).publish();
     autoOptionsPublisher.set(PathPlannerSubsystem.GetInstance().getAutoNames().toArray(new String[0]));
@@ -126,7 +127,7 @@ public class DashboardSubsystem extends SubsystemBase {
     publishMotion();
     handleCommands();
     autoSelectedPublisher.set(PathPlannerSubsystem.GetInstance().getSelectedAutoName());
-    publishAutoPath(now);
+    autoPath.poll(now, drive).ifPresent(pathPublisher::set);
 
     Logger.recordOutput("Dashboard/Drive", drive == null ? "" : drive.name());
   }
@@ -164,34 +165,10 @@ public class DashboardSubsystem extends SubsystemBase {
   private void onActivePath(List<Pose2d> poses) {
     if (poses.isEmpty()) {
       autoPath.stop();
-      publishPath(new DashPathPoint[0]);
       return;
     }
 
     PathPlannerSubsystem.GetInstance().getTrajectoryForPath(PathPlannerAuto.currentPathName)
         .ifPresentOrElse(trajectory -> autoPath.start(trajectory, Timer.getTimestamp()), autoPath::stop);
-    publishPathNextLoop = true;
-  }
-
-  private void publishAutoPath(double now) {
-    if (autoPath.isActive() && drive != Drive.AUTO) {
-      autoPath.stop();
-      publishPath(new DashPathPoint[0]);
-    }
-    if (publishPathNextLoop || (autoPath.isActive() && loop % kPathLoops == 0)) {
-      publishPathNextLoop = false;
-      publishPath(autoPath.sample(now));
-    }
-  }
-
-  private void publishPath(DashPathPoint[] points) {
-    // The dashboard reads an announced /dash/path as "this robot has a planner", so wait for a real path.
-    if (pathPublisher == null) {
-      if (points.length == 0) {
-        return;
-      }
-      pathPublisher = nt.getStructArrayTopic(kPathTopic, DashPathPoint.struct).publish();
-    }
-    pathPublisher.set(points);
   }
 }
