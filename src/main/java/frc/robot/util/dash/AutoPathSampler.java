@@ -25,6 +25,9 @@ public class AutoPathSampler {
   }
 
   public void stop() {
+    if (trajectory == null) {
+      return;
+    }
     trajectory = null;
     publishNextPoll = true;
   }

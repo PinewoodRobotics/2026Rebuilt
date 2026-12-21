@@ -77,7 +77,7 @@ public class DashboardSubsystem extends SubsystemBase {
     statePublisher = nt.getStructTopic(kStateTopic, DashState.struct).publish();
     clockPublisher = nt.getStructTopic(kClockTopic, DashClock.struct).publish();
     motionPublisher = nt.getStructTopic(kMotionTopic, DashMotion.struct).publish(PubSubOption.KEEP_DUPLICATES);
-    pathPublisher = nt.getStructArrayTopic(kPathTopic, DashPathPoint.struct).publish();
+    pathPublisher = nt.getStructArrayTopic(kPathTopic, DashPathPoint.struct).publish(PubSubOption.KEEP_DUPLICATES);
 
     autoOptionsPublisher = nt.getStringArrayTopic(kAutoOptionsTopic).publish();
     autoOptionsPublisher.set(PathPlannerSubsystem.GetInstance().getAutoNames().toArray(new String[0]));

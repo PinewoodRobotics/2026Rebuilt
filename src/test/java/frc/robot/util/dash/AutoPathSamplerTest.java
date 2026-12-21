@@ -108,4 +108,16 @@ class AutoPathSamplerTest {
 
     assertEquals(0, sampler.poll(0.02, Drive.AUTO).orElseThrow().length);
   }
+
+  @Test
+  void sendsOneEmptyPathWhenAutoAndThePathEndTogether() {
+    AutoPathSampler sampler = new AutoPathSampler();
+    sampler.start(straightLine(10.0), 0.0);
+    sampler.poll(0.0, Drive.AUTO);
+
+    assertEquals(0, sampler.poll(0.02, Drive.HOLD).orElseThrow().length);
+    sampler.stop();
+
+    assertTrue(sampler.poll(0.04, Drive.HOLD).isEmpty());
+  }
 }
