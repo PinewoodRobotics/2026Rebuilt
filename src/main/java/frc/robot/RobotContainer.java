@@ -9,6 +9,7 @@ import org.wpilib.command2.InstantCommand;
 import frc.robot.command.SwerveMoveTeleop;
 import frc.robot.constant.BotConstants;
 import frc.robot.hardware.UnifiedGyro;
+import frc.robot.subsystem.DashboardSubsystem;
 import frc.robot.subsystem.GlobalPosition;
 import frc.robot.subsystem.OdometrySubsystem;
 import frc.robot.subsystem.PathPlannerSubsystem;
@@ -34,6 +35,7 @@ public class RobotContainer {
 
     // Preload PathPlanner before mode transitions to avoid first-enable auto hitch.
     PathPlannerSubsystem.GetInstance();
+    DashboardSubsystem.GetInstance();
 
     setSwerveCommands();
 

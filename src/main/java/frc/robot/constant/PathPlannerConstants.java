@@ -12,13 +12,11 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathConstraints;
 
 import frc.robot.util.PathedAuto;
-import frc.robot.util.SharedStringTopic;
 
 public class PathPlannerConstants {
   /**
-   * Holds the currently selected autonomous routine and its path.
-   * Subscribes to the auto selection NetworkTables topic and updates
-   * the auto, path, and path poses when the selection changes.
+   * Holds the currently selected autonomous routine and its paths. The
+   * selection changes only through {@link #select(String)}.
    */
   public static class SelectedAuto {
     private static final String kNoneSelection = "NONE";
@@ -27,54 +25,28 @@ public class PathPlannerConstants {
     private Optional<PathedAuto> currentAuto;
 
     private final BooleanSupplier shouldFlip;
-    private final SharedStringTopic kAutoSelect;
 
     public SelectedAuto(BooleanSupplier shouldFlip) {
-      this(shouldFlip, kAutoSelectTopic);
-    }
-
-    /**
-     * Creates a SelectedAuto that listens for auto selection changes.
-     *
-     * @param shouldFlip whether path preview data should be flipped for the current
-     *                   alliance
-     */
-    public SelectedAuto(BooleanSupplier shouldFlip, String topicBase) {
-      this.kAutoSelect = new SharedStringTopic(topicBase);
       this.shouldFlip = shouldFlip;
       this.name = kNoneSelection;
       this.currentAuto = Optional.empty();
-
-      kAutoSelect.setState(this.name);
     }
 
-    private void clearSelection() {
-      name = kNoneSelection;
-      currentAuto = Optional.empty();
-      kAutoSelect.setState(name);
-    }
-
-    private void updateFromSelection(String selected) {
-      if (selected.equals(name))
-        return;
-
+    public void select(String selected) {
       if (selected == null || selected.isEmpty() || kNoneSelection.equalsIgnoreCase(selected)) {
-        clearSelection();
+        name = kNoneSelection;
+        currentAuto = Optional.empty();
         return;
       }
 
+      if (selected.equals(name))
+        return;
+
       name = selected;
       currentAuto = Optional.of(new PathedAuto(name));
-      kAutoSelect.setState(name);
-    }
-
-    private void updateFromSelection() {
-      updateFromSelection(kAutoSelect.getState());
     }
 
     public Pose2d[] getPathPoses(int index) {
-      updateFromSelection();
-
       if (!currentAuto.isPresent()) {
         return new Pose2d[0];
       }
@@ -96,12 +68,10 @@ public class PathPlannerConstants {
     }
 
     public String getName() {
-      updateFromSelection();
       return name;
     }
 
     public Optional<PathedAuto> getCurrentAuto() {
-      updateFromSelection();
       return currentAuto;
     }
   }
@@ -114,6 +84,4 @@ public class PathPlannerConstants {
       Units.degreesToRadians(360), Units.degreesToRadians(720));
 
   public static final Distance distanceConsideredOffTarget = org.wpilib.units.Units.Meters.of(1.0);
-
-  public static final String kAutoSelectTopic = "PathPlanner/SelectedPath";
 }
