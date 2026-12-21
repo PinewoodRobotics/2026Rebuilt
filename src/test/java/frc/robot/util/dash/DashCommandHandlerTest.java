@@ -72,4 +72,55 @@ class DashCommandHandlerTest {
         send(Drive.PARKED, "12345", "20", "auto.select", "Left"));
     assertEquals("Right", selected);
   }
+
+  @Test
+  void rejectsAReplayAfterManyNewerCommands() {
+    send(Drive.PARKED, "12345", "100", "auto.select", "Left");
+    for (int n = 101; n <= 200; n++) {
+      send(Drive.PARKED, "12345", Integer.toString(n), "auto.select", "Right");
+    }
+    assertArrayEquals(new long[] { 100, DashCommandHandler.kNotAllowed },
+        send(Drive.PARKED, "12345", "100", "auto.select", "Left"));
+    assertEquals("Right", selected);
+  }
+
+  @Test
+  void rejectsAReplayOfACommandRefusedEarlier() {
+    assertArrayEquals(new long[] { 30, DashCommandHandler.kNotAllowed },
+        send(Drive.HOLD, "12345", "30", "auto.select", "Left"));
+    assertArrayEquals(new long[] { 30, DashCommandHandler.kNotAllowed },
+        send(Drive.PARKED, "12345", "30", "auto.select", "Left"));
+    assertNull(selected);
+  }
+
+  @Test
+  void appliesAnIdenticalRetryWithANewNonce() {
+    assertArrayEquals(new long[] { 40, DashCommandHandler.kNotAllowed },
+        send(Drive.HUMAN, "12345", "40", "auto.select", "Left"));
+    assertArrayEquals(new long[] { 41, DashCommandHandler.kApplied },
+        send(Drive.PARKED, "12345", "41", "auto.select", "Left"));
+    assertArrayEquals(new long[] { 42, DashCommandHandler.kApplied },
+        send(Drive.PARKED, "12345", "42", "auto.select", "Left"));
+    assertEquals("Left", selected);
+  }
+
+  @Test
+  void acceptsNoncesThatWrapOrComeFromAnotherDashboard() {
+    assertArrayEquals(new long[] { 2147483647, DashCommandHandler.kApplied },
+        send(Drive.PARKED, "12345", "2147483647", "auto.select", "Left"));
+    assertArrayEquals(new long[] { 1, DashCommandHandler.kApplied },
+        send(Drive.PARKED, "12345", "1", "auto.select", "Right"));
+    assertArrayEquals(new long[] { 900000, DashCommandHandler.kApplied },
+        send(Drive.PARKED, "12345", "900000", "auto.select", ""));
+    assertArrayEquals(new long[] { 5000, DashCommandHandler.kApplied },
+        send(Drive.PARKED, "12345", "5000", "auto.select", "Left"));
+    assertEquals("Left", selected);
+  }
+
+  @Test
+  void aWrongBootIdDoesNotUseUpTheNonce() {
+    send(Drive.PARKED, "999", "50", "auto.select", "Left");
+    assertArrayEquals(new long[] { 50, DashCommandHandler.kApplied },
+        send(Drive.PARKED, "12345", "50", "auto.select", "Left"));
+  }
 }

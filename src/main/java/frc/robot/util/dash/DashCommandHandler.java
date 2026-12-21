@@ -1,10 +1,10 @@
 package frc.robot.util.dash;
 
-import java.util.ArrayDeque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
-import frc.robot.constant.DashConstants;
 import frc.robot.util.dash.DashState.Drive;
 
 public class DashCommandHandler {
@@ -19,7 +19,9 @@ public class DashCommandHandler {
   private static final long kNoNonce = -1;
 
   private final long bootId;
-  private final ArrayDeque<Long> appliedNonces = new ArrayDeque<>();
+  // Every nonce seen this boot, not a high-water mark: each dashboard launch starts at a random
+  // nonce and two dashboards may run at once, so nonces from different senders do not increase.
+  private final Set<Long> seenNonces = new HashSet<>();
 
   public DashCommandHandler(long bootId) {
     this.bootId = bootId;
@@ -33,7 +35,7 @@ public class DashCommandHandler {
     if (parseOr(cmd[0], kNoNonce) != bootId) {
       return new long[] { nonce, kWrongBootId };
     }
-    if (appliedNonces.contains(nonce)) {
+    if (!seenNonces.add(nonce)) {
       return new long[] { nonce, kNotAllowed };
     }
     if (!cmd[2].equals(kAutoSelect)) {
@@ -47,10 +49,6 @@ public class DashCommandHandler {
     }
 
     selectAuto.accept(cmd[3]);
-    appliedNonces.addLast(nonce);
-    if (appliedNonces.size() > DashConstants.kRememberedNonces) {
-      appliedNonces.removeFirst();
-    }
     return new long[] { nonce, kApplied };
   }
 

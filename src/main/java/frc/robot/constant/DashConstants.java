@@ -34,5 +34,5 @@ public class DashConstants {
   public static final double kPathStepS = 0.2;
   public static final int kPathMaxPoints = 16;
 
-  public static final int kRememberedNonces = 16;
+  public static final int kCmdQueueDepth = 16;
 }

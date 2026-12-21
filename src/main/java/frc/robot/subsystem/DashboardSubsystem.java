@@ -85,7 +85,7 @@ public class DashboardSubsystem extends SubsystemBase {
 
     ackPublisher = nt.getIntegerArrayTopic(kAckTopic).publish(PubSubOption.KEEP_DUPLICATES);
     cmdSubscriber = nt.getStringArrayTopic(kCmdTopic)
-        .subscribe(new String[0], PubSubOption.SEND_ALL, PubSubOption.pollStorage(kRememberedNonces));
+        .subscribe(new String[0], PubSubOption.SEND_ALL, PubSubOption.pollStorage(kCmdQueueDepth));
 
     PathPlannerLogging.setLogActivePathCallback(poses -> guarded(() -> onActivePath(poses)));
   }
