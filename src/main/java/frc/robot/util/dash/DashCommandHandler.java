@@ -60,7 +60,18 @@ public class DashCommandHandler {
     return nonce != null && nonce >= 1 && nonce <= kMaxNonce ? nonce : kNoNonce;
   }
 
+  // Long.parseLong also accepts '+' and non-ASCII Unicode digits, which the contract rules out.
   private static Long parse(String text) {
+    int start = text.startsWith("-") ? 1 : 0;
+    if (text.length() == start) {
+      return null;
+    }
+    for (int i = start; i < text.length(); i++) {
+      char c = text.charAt(i);
+      if (c < '0' || c > '9') {
+        return null;
+      }
+    }
     try {
       return Long.parseLong(text);
     } catch (NumberFormatException e) {

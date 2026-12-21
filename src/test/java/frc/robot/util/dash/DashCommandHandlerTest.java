@@ -83,6 +83,25 @@ class DashCommandHandlerTest {
   }
 
   @Test
+  void treatsAnythingButAsciiDecimalAsMalformed() {
+    long malformed = DashCommandHandler.kMalformed;
+    for (String nonce : new String[] { "\u0667", "\uff17", "\u0661\u0660", "+7", " 7", "7 ", "-", "1e3", "0x7" }) {
+      assertArrayEquals(new long[] { -1, malformed }, send(Drive.PARKED, "12345", nonce, "auto.select", "Left"));
+    }
+    for (String boot : new String[] { "\u0661\u0662\u0663\u0664\u0665", "+12345", " 12345", "-" }) {
+      assertArrayEquals(new long[] { 70, malformed }, send(Drive.PARKED, boot, "70", "auto.select", "Left"));
+    }
+    assertArrayEquals(new long[] { 71, DashCommandHandler.kWrongBootId },
+        send(Drive.PARKED, "-12345", "71", "auto.select", "Left"));
+    assertArrayEquals(new long[] { -1, malformed },
+        send(Drive.PARKED, "12345", "99999999999999999999", "auto.select", "Left"));
+    assertNull(selected);
+
+    assertArrayEquals(new long[] { 70, DashCommandHandler.kApplied },
+        send(Drive.PARKED, "12345", "70", "auto.select", "Left"));
+  }
+
+  @Test
   void neverAppliesTheSameNonceTwice() {
     send(Drive.PARKED, "12345", "20", "auto.select", "Left");
     send(Drive.PARKED, "12345", "21", "auto.select", "Right");
