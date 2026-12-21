@@ -59,9 +59,27 @@ class DashCommandHandlerTest {
         send(Drive.PARKED, "12345", "12", "auto.select", "Middle"));
     assertArrayEquals(new long[] { 13, DashCommandHandler.kBadArguments },
         send(Drive.PARKED, "12345", "13", "auto.select"));
-    assertArrayEquals(new long[] { -1, DashCommandHandler.kBadArguments },
-        send(Drive.PARKED, "12345", "x", "auto.select", "Left"));
     assertNull(selected);
+  }
+
+  @Test
+  void answersAMalformedCommandWithoutApplyingItOrUsingUpItsNonce() {
+    long malformed = DashCommandHandler.kMalformed;
+    assertArrayEquals(new long[] { -1, malformed }, send(Drive.PARKED));
+    assertArrayEquals(new long[] { -1, malformed }, send(Drive.PARKED, "12345"));
+    assertArrayEquals(new long[] { -1, malformed }, send(Drive.PARKED, "12345", "x", "auto.select", "Left"));
+    assertArrayEquals(new long[] { -1, malformed }, send(Drive.PARKED, "12345", "", "auto.select", "Left"));
+    assertArrayEquals(new long[] { -1, malformed }, send(Drive.PARKED, "12345", "0", "auto.select", "Left"));
+    assertArrayEquals(new long[] { -1, malformed }, send(Drive.PARKED, "12345", "-1", "auto.select", "Left"));
+    assertArrayEquals(new long[] { -1, malformed },
+        send(Drive.PARKED, "12345", "2147483648", "auto.select", "Left"));
+    assertArrayEquals(new long[] { 60, malformed }, send(Drive.PARKED, "12345", "60"));
+    assertArrayEquals(new long[] { 60, malformed }, send(Drive.PARKED, "boot", "60", "auto.select", "Left"));
+    assertNull(selected);
+
+    assertArrayEquals(new long[] { 60, DashCommandHandler.kApplied },
+        send(Drive.PARKED, "12345", "60", "auto.select", "Left"));
+    assertEquals("Left", selected);
   }
 
   @Test

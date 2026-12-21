@@ -13,10 +13,12 @@ public class DashCommandHandler {
   public static final long kBadArguments = 2;
   public static final long kUnknownCommand = 3;
   public static final long kWrongBootId = 4;
+  public static final long kMalformed = 5;
 
   public static final String kAutoSelect = "auto.select";
 
   private static final long kNoNonce = -1;
+  private static final long kMaxNonce = Integer.MAX_VALUE;
 
   private final long bootId;
   // Every nonce seen this boot, not a high-water mark: each dashboard launch starts at a random
@@ -28,11 +30,12 @@ public class DashCommandHandler {
   }
 
   public long[] handle(String[] cmd, Drive drive, List<String> autoOptions, Consumer<String> selectAuto) {
-    long nonce = cmd.length > 1 ? parseOr(cmd[1], kNoNonce) : kNoNonce;
-    if (cmd.length < 3 || nonce == kNoNonce) {
-      return new long[] { nonce, kBadArguments };
+    long nonce = cmd.length > 1 ? parseNonce(cmd[1]) : kNoNonce;
+    Long cmdBootId = cmd.length > 0 ? parse(cmd[0]) : null;
+    if (cmd.length < 3 || nonce == kNoNonce || cmdBootId == null) {
+      return new long[] { nonce, kMalformed };
     }
-    if (parseOr(cmd[0], kNoNonce) != bootId) {
+    if (cmdBootId != bootId) {
       return new long[] { nonce, kWrongBootId };
     }
     if (!seenNonces.add(nonce)) {
@@ -52,11 +55,16 @@ public class DashCommandHandler {
     return new long[] { nonce, kApplied };
   }
 
-  private static long parseOr(String text, long fallback) {
+  private static long parseNonce(String text) {
+    Long nonce = parse(text);
+    return nonce != null && nonce >= 1 && nonce <= kMaxNonce ? nonce : kNoNonce;
+  }
+
+  private static Long parse(String text) {
     try {
       return Long.parseLong(text);
     } catch (NumberFormatException e) {
-      return fallback;
+      return null;
     }
   }
 }
