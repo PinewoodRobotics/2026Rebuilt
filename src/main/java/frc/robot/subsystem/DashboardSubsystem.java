@@ -84,10 +84,14 @@ public class DashboardSubsystem extends SubsystemBase {
     autoSelectedPublisher = nt.getStringTopic(kAutoSelectedTopic).publish();
 
     ackPublisher = nt.getIntegerArrayTopic(kAckTopic).publish(PubSubOption.KEEP_DUPLICATES);
-    cmdSubscriber = nt.getStringArrayTopic(kCmdTopic)
-        .subscribe(new String[0], PubSubOption.SEND_ALL, PubSubOption.pollStorage(kCmdQueueDepth));
+    cmdSubscriber = subscribeCommands(nt);
 
     PathPlannerLogging.setLogActivePathCallback(poses -> guarded(() -> onActivePath(poses)));
+  }
+
+  static StringArraySubscriber subscribeCommands(NetworkTableInstance nt) {
+    return nt.getStringArrayTopic(kCmdTopic).subscribe(new String[0],
+        PubSubOption.SEND_ALL, PubSubOption.KEEP_DUPLICATES, PubSubOption.pollStorage(kCmdQueueDepth));
   }
 
   @Override
